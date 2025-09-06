@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Boolean Logic Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #1a202c;
+            color: #e2e8f0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+    </style>
+</head>
+<body class="p-4">
+    <div id="app" class="bg-gray-800 p-8 rounded-lg shadow-xl max-w-lg w-full text-center">
+        <h1 class="text-3xl font-bold mb-6 text-indigo-400">Boolean Logic Quiz</h1>
+
+        <div id="quiz-container" class="space-y-6">
+            <p id="question-number" class="text-sm text-gray-400">Question 1 of 20</p>
+            
+            <div id="statements" class="bg-gray-700 p-6 rounded-lg mb-4 text-left">
+                <p id="statement1" class="mb-2"></p>
+                <p id="statement2" class=""></p>
+            </div>
+
+            <p id="question" class="text-xl font-semibold mb-4"></p>
+
+            <div class="flex justify-center space-x-4">
+                <button id="yes-btn" class="bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-6 rounded-full transition-colors">Yes</button>
+                <button id="no-btn" class="bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-6 rounded-full transition-colors">No</button>
+            </div>
+            
+            <p id="feedback" class="mt-4 text-lg font-semibold"></p>
+        </div>
+
+        <div id="result-container" class="hidden">
+            <h2 class="text-2xl font-bold text-indigo-400 mb-4">Quiz Complete!</h2>
+            <p id="score-display" class="text-xl font-semibold mb-6"></p>
+            <button id="restart-btn" class="bg-indigo-500 hover:bg-indigo-600 text-white font-bold py-2 px-6 rounded-full transition-colors">Restart Quiz</button>
+        </div>
+
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const quizContainer = document.getElementById('quiz-container');
+            const resultContainer = document.getElementById('result-container');
+            const questionNumberDisplay = document.getElementById('question-number');
+            const statement1Display = document.getElementById('statement1');
+            const statement2Display = document.getElementById('statement2');
+            const questionDisplay = document.getElementById('question');
+            const feedbackDisplay = document.getElementById('feedback');
+            const yesBtn = document.getElementById('yes-btn');
+            const noBtn = document.getElementById('no-btn');
+            const restartBtn = document.getElementById('restart-btn');
+            const scoreDisplay = document.getElementById('score-display');
+
+            let currentQuestionIndex = 0;
+            let score = 0;
+
+            const questions = [
+                {
+                    statement1: "It is raining outside (True)",
+                    statement2: "The sun is shining (False)",
+                    question: "Will the plants grow if it is raining outside OR the sun is shining?",
+                    operator: "OR",
+                    answer: true
+                },
+                {
+                    statement1: "You have a key to the house (True)",
+                    statement2: "The door is locked (True)",
+                    question: "Can you enter the house if you have a key AND the door is locked?",
+                    operator: "AND",
+                    answer: true
+                },
+                {
+                    statement1: "The cat is sleeping (False)",
+                    statement2: "The dog is barking (True)",
+                    question: "Will the cat wake up if the cat is sleeping OR the dog is barking?",
+                    operator: "OR",
+                    answer: true
+                },
+                {
+                    statement1: "You have a ticket (True)",
+                    statement2: "The train is on time (False)",
+                    question: "Can you ride the train if you have a ticket AND the train is on time?",
+                    operator: "AND",
+                    answer: false
+                },
+                {
+                    statement1: "The light switch is on (True)",
+                    statement2: "The bulb is broken (False)",
+                    question: "Will the light turn on if the light switch is on AND the bulb is broken?",
+                    operator: "AND",
+                    answer: false
+                },
+                {
+                    statement1: "The computer is on (True)",
+                    statement2: "You have an internet connection (False)",
+                    question: "Can you browse the web if the computer is on AND you have an internet connection?",
+                    operator: "AND",
+                    answer: false
+                },
+                {
+                    statement1: "You have a spoon (False)",
+                    statement2: "You have a bowl (True)",
+                    question: "Can you eat soup if you have a spoon OR you have a bowl?",
+                    operator: "OR",
+                    answer: true
+                },
+                {
+                    statement1: "You are wearing a coat (True)",
+                    statement2: "It is snowing (False)",
+                    question: "Will you stay warm if you are wearing a coat AND it is snowing?",
+                    operator: "AND",
+                    answer: false
+                },
+                {
+                    statement1: "The car has gas (True)",
+                    statement2: "The keys are in the ignition (True)",
+                    question: "Will the car start if it has gas OR the keys are in the ignition?",
+                    operator: "OR",
+                    answer: true
+                },
+                {
+                    statement1: "The battery is charged (True)",
+                    statement2: "The phone is on (False)",
+                    question: "Can you make a call if the battery is charged AND the phone is on?",
+                    operator: "AND",
+                    answer: false
+                },
+                {
+                    statement1: "The team is good (False)",
+                    statement2: "The coach is experienced (False)",
+                    question: "Will the team win the game if the team is good OR the coach is experienced?",
+                    operator: "OR",
+                    answer: false
+                },
+                {
+                    statement1: "It is Friday (False)",
+                    statement2: "It is a holiday (True)",
+                    question: "Do you get a day off if it is Friday OR it is a holiday?",
+                    operator: "OR",
+                    answer: true
+                },
+                {
+                    statement1: "The glass is full of water (True)",
+                    statement2: "You are thirsty (True)",
+                    question: "Will you drink water if the glass is full of water AND you are thirsty?",
+                    operator: "AND",
+                    answer: true
+                },
+                {
+                    statement1: "The movie is long (True)",
+                    statement2: "The movie is boring (True)",
+                    question: "Will you fall asleep if the movie is long AND the movie is boring?",
+                    operator: "AND",
+                    answer: true
+                },
+                {
+                    statement1: "The door is open (True)",
+                    statement2: "You have a key (False)",
+                    question: "Can you enter the room if the door is open OR you have a key?",
+                    operator: "OR",
+                    answer: true
+                },
+                {
+                    statement1: "The alarm clock is set (False)",
+                    statement2: "It is a weekday (True)",
+                    question: "Will you wake up on time if the alarm clock is set AND it is a weekday?",
+                    operator: "AND",
+                    answer: false
+                },
+                {
+                    statement1: "You have money (True)",
+                    statement2: "The store is open (True)",
+                    question: "Can you buy groceries if you have money AND the store is open?",
+                    operator: "AND",
+                    answer: true
+                },
+                {
+                    statement1: "The phone battery is low (True)",
+                    statement2: "You have a charger (False)",
+                    question: "Can you charge your phone if the battery is low OR you have a charger?",
+                    operator: "OR",
+                    answer: true
+                },
+                {
+                    statement1: "The dog is in the backyard (False)",
+                    statement2: "The gate is closed (True)",
+                    question: "Will the dog run away if it is in the backyard AND the gate is closed?",
+                    operator: "AND",
+                    answer: false
+                },
+                {
+                    statement1: "The lights are on (False)",
+                    statement2: "It is dark outside (True)",
+                    question: "Can you see the room if the lights are on OR it is dark outside?",
+                    operator: "OR",
+                    answer: true
+                },
+                
+            ];
+
+            const renderQuestion = () => {
+                const q = questions[currentQuestionIndex];
+                if (q) {
+                    questionNumberDisplay.textContent = `Question ${currentQuestionIndex + 1} of ${questions.length}`;
+                    statement1Display.innerHTML = q.statement1.replace(/OR|AND/g, '<strong>$&</strong>');
+                    statement2Display.innerHTML = q.statement2.replace(/OR|AND/g, '<strong>$&</strong>');
+                    questionDisplay.innerHTML = q.question.replace(/OR|AND/g, '<strong>$&</strong>');
+                    feedbackDisplay.textContent = '';
+                } else {
+                    showResults();
+                }
+            };
+
+            const checkAnswer = (userAnswer) => {
+                const correctAnswer = questions[currentQuestionIndex].answer;
+                const isCorrect = (userAnswer === 'Yes' && correctAnswer) || (userAnswer === 'No' && !correctAnswer);
+
+                if (isCorrect) {
+                    score++;
+                    feedbackDisplay.textContent = "Correct!";
+                    feedbackDisplay.style.color = '#34d399';
+                    setTimeout(() => {
+                        currentQuestionIndex++;
+                        renderQuestion();
+                    }, 1000);
+                } else {
+                    feedbackDisplay.textContent = "Incorrect. Try again.";
+                    feedbackDisplay.style.color = '#ef4444';
+                }
+            };
+
+            const showResults = () => {
+                quizContainer.classList.add('hidden');
+                resultContainer.classList.remove('hidden');
+                scoreDisplay.textContent = `You scored ${score} out of ${questions.length}.`;
+            };
+
+            const restartQuiz = () => {
+                currentQuestionIndex = 0;
+                score = 0;
+                resultContainer.classList.add('hidden');
+                quizContainer.classList.remove('hidden');
+                renderQuestion();
+            };
+
+            yesBtn.addEventListener('click', () => checkAnswer('Yes'));
+            noBtn.addEventListener('click', () => checkAnswer('No'));
+            restartBtn.addEventListener('click', restartQuiz);
+
+            renderQuestion();
+        });
+    </script>
+</body>
+</html>
